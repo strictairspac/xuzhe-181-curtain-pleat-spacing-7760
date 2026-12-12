@@ -14,6 +14,47 @@ export type Result = { headline: string; summary: string; metrics: Metric[]; fin
 export type Parameters = Record<string, InputValue>
 
 export type Role = 'operator' | 'reviewer' | 'reader'
-export type Snapshot = { id: string; at: string; scenario: string; parameters: Parameters; inputs: string[]; result: Result }
-export type Handoff = { runId: string; at: string; note: string }
+
+/** 试排当时冻结的量尺值，签发时用来发现试排之后又被复尺的帘幅。 */
+export type TrialPanel = { id: string; name: string; group: string; values: Record<string, InputValue> }
+
+export type Snapshot = {
+  id: string
+  at: string
+  scenario: string
+  parameters: Parameters
+  /** 形如「名称 · 记录 id」，保留既有凭证格式。 */
+  inputs: string[]
+  result: Result
+  /** 本次试排实际参与的帘幅及其当时的量尺值。 */
+  panels?: TrialPanel[]
+}
+
+/** 本班开工窗位：签发时冻结，重试不得改写。 */
+export type ShiftPanel = {
+  id: string
+  name: string
+  group: string
+  cloth: number
+  first: number
+  last: number
+  pleat: number
+  pitch: number
+}
+
+/** 本班停缝窗位及原因；values 记录停缝时点的现行量尺，复尺后的毛宽不会被旧凭证覆盖。 */
+export type PanelStop = { id: string; name: string; group: string; reason: string; values?: Record<string, InputValue> }
+
+export type Handoff = {
+  runId: string
+  at: string
+  note: string
+  /** 本班开工窗位。 */
+  panels?: ShiftPanel[]
+  /** 本班停缝窗位。 */
+  stopped?: PanelStop[]
+  /** 只含本班开工帘幅的试排结果，保留各自核过的首末钩落点。 */
+  result?: Result
+}
+
 export type State = { items: Item[]; runs: Snapshot[]; handoffs: Handoff[]; role: Role }

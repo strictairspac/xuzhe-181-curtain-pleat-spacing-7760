@@ -20,3 +20,13 @@ const panels = [
 export const seedRecords: Item[] = panels.map(([id, name, group, cloth, cover, hooks, left, right, note]) => ({
   id, name, group, note, values: { cloth, cover, hooks, left, right },
 }))
+
+/**
+ * 共用一套定位靠模的帘幅分组。
+ * 排练室两幅帘同轨同靠模：分开做要拆装两次，接缝褶线容易错位，必须同批对花。
+ */
+export const sharedJigGroups: string[] = ['排练室']
+
+export function sharesJig(group: string) {
+  return sharedJigGroups.includes(group)
+}
